@@ -77,3 +77,4 @@ jobs:
         with:
           name: Telegyou-plugins-apk
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
+
