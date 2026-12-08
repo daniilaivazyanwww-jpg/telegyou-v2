@@ -136,9 +136,7 @@ public class TelegyouQuestsFragment extends TelegyouPage {
     }
 
     private void add(LinearLayout l, View v, int topDp) {
-        LinearLayout.LayoutParams p = TelegyouUi.matchWrap();
-        p.topMargin = TelegyouUi.dp(topDp);
-        l.addView(v, p);
+        TelegyouKit.add(l, v, topDp);
     }
 
     @Override

@@ -22,6 +22,11 @@ public class TelegyouSecurityFragment extends TelegyouPage {
         return TelegyouLang.t("Защита");
     }
 
+    @Override
+    protected int dockIndex() {
+        return 1;
+    }
+
     private int ghostCount() {
         int n = 0;
         for (int i = 0; i < GHOST.length; i++) {

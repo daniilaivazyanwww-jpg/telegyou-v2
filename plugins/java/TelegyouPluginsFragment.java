@@ -30,9 +30,7 @@ public class TelegyouPluginsFragment extends TelegyouPage {
     }
 
     private void add(LinearLayout list, View v, int topDp) {
-        LinearLayout.LayoutParams p = TelegyouUi.matchWrap();
-        p.topMargin = TelegyouUi.dp(topDp);
-        list.addView(v, p);
+        TelegyouKit.add(list, v, topDp);
     }
 
     private void toast(String s) {
@@ -106,6 +104,8 @@ public class TelegyouPluginsFragment extends TelegyouPage {
         t.setPadding(TelegyouUi.dp(14), TelegyouUi.dp(9), TelegyouUi.dp(14), TelegyouUi.dp(9));
         t.setBackground(TelegyouUi.round(TelegyouUi.withAlpha(color, 38), 16));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.leftMargin = TelegyouUi.dp(16);
+        p.rightMargin = TelegyouUi.dp(16);
         t.setLayoutParams(p);
         return t;
     }

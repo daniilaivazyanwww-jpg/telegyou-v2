@@ -28,6 +28,11 @@ public class TelegyouArchiveFragment extends TelegyouPage {
         return "Архив удалённых и изменений";
     }
 
+    @Override
+    protected int dockIndex() {
+        return 3;
+    }
+
     private void add(LinearLayout list, View v, int topDp) {
         TelegyouKit.add(list, v, topDp);
     }

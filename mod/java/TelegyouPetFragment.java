@@ -40,9 +40,7 @@ public class TelegyouPetFragment extends TelegyouPage {
     }
 
     private void add(LinearLayout list, View v, int topDp) {
-        LinearLayout.LayoutParams p = TelegyouUi.matchWrap();
-        p.topMargin = TelegyouUi.dp(topDp);
-        list.addView(v, p);
+        TelegyouKit.add(list, v, topDp);
     }
 
     private View pill(Context c, String label, boolean filled, final TelegyouUi.OnClick click) {
