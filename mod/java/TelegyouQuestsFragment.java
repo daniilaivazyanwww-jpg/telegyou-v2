@@ -12,6 +12,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.GhostMode;
 import org.telegram.messenger.NotificationsService;
 import org.telegram.messenger.TelegyouLang;
+import org.telegram.messenger.TelegyouProfileBanner;
 
 import java.util.Calendar;
 
