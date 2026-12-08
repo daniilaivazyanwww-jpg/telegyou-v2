@@ -301,5 +301,62 @@ patch(UI + "TelegyouWebFragment.java", [
     ),
 ], "screens(tiktok bridge)")
 
+# ---------------------------------------------------------------------------
+# 9) Белый текст/иконки поверх стеклянных/белых карточек — в светлой теме
+#    стекло становится сплошным белым (см. unify.sh), поэтому белый текст и
+#    белые иконки поверх него пропадают. TelegyouUi.Icon правится в одном
+#    месте — fg() сам не трогает насыщенные акцентные цвета, только
+#    белый/серый, поэтому это безопасно для ВСЕХ иконок сразу (в т.ч. стрелка
+#    «назад», которая есть на каждом экране мода).
+# ---------------------------------------------------------------------------
+patch(UI + "TelegyouUi.java", [
+    (
+        "        public Icon(Context c, String data, int color) {\n"
+        "            super(c);\n"
+        "            setPath(data);\n"
+        "            p.setColor(color);\n"
+        "        }\n",
+        "        public Icon(Context c, String data, int color) {\n"
+        "            super(c);\n"
+        "            setPath(data);\n"
+        "            p.setColor(fg(color));\n"
+        "        }\n",
+        True,
+    ),
+    (
+        "        public void setTint(int color) {\n"
+        "            p.setColor(color);\n"
+        "            invalidate();\n"
+        "        }\n",
+        "        public void setTint(int color) {\n"
+        "            p.setColor(fg(color));\n"
+        "            invalidate();\n"
+        "        }\n",
+        True,
+    ),
+], "screens(icon fg)")
+
+# Экран «Ключ» (TelegyouAdminFragment) — поле ввода ключа.
+patch(UI + "TelegyouAdminFragment.java", [
+    (
+        "            input.setTextColor(Color.WHITE);\n"
+        "            input.setHintTextColor(0x66FFFFFF);\n",
+        "            input.setTextColor(TelegyouUi.fg(Color.WHITE));\n"
+        "            input.setHintTextColor(TelegyouUi.fg(0x66FFFFFF));\n",
+        True,
+    ),
+], "screens(admin fg)")
+
+# Экран «Прокси» — поле вставки ссылки.
+patch(UI + "TelegyouProxyFragment.java", [
+    (
+        "        input.setHintTextColor(0x80FFFFFF);\n"
+        "        input.setTextColor(Color.WHITE);\n",
+        "        input.setHintTextColor(TelegyouUi.fg(0x80FFFFFF));\n"
+        "        input.setTextColor(TelegyouUi.fg(Color.WHITE));\n",
+        True,
+    ),
+], "screens(proxy fg)")
+
 print("screens: готово")
 PY

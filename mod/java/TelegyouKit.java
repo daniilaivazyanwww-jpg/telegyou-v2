@@ -135,7 +135,7 @@ public class TelegyouKit {
         TextView d = new TextView(c);
         d.setText("⋮");
         d.setTextSize(26);
-        d.setTextColor(Color.WHITE);
+        d.setTextColor(TelegyouUi.fg(Color.WHITE));
         d.setTypeface(AndroidUtilities.bold());
         d.setGravity(Gravity.CENTER);
         d.setIncludeFontPadding(false);

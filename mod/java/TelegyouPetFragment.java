@@ -141,8 +141,8 @@ public class TelegyouPetFragment extends TelegyouPage {
         final EditText input = new EditText(c);
         input.setText(NotificationsService.petName(c));
         input.setHint(NotificationsService.DEFAULT_NAME);
-        input.setHintTextColor(0x80FFFFFF);
-        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(TelegyouUi.fg(0x80FFFFFF));
+        input.setTextColor(TelegyouUi.fg(Color.WHITE));
         input.setTextSize(16);
         input.setSingleLine(true);
         input.setMinHeight(TelegyouUi.dp(56));

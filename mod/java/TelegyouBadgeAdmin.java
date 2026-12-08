@@ -294,8 +294,8 @@ public class TelegyouBadgeAdmin extends TelegyouPage {
     private EditText input(Context c, String hint, boolean secret) {
         EditText e = new EditText(c);
         e.setHint(hint);
-        e.setTextColor(Color.WHITE);
-        e.setHintTextColor(0x80FFFFFF);
+        e.setTextColor(TelegyouUi.fg(Color.WHITE));
+        e.setHintTextColor(TelegyouUi.fg(0x80FFFFFF));
         e.setSingleLine(true);
         e.setBackground(TelegyouUi.glass(18));
         e.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(12), TelegyouUi.dp(16), TelegyouUi.dp(12));
