@@ -61,6 +61,27 @@ public class TelegyouDockSnow extends View {
     }
 
     @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // Этот View всегда лежит в FrameLayout, который сам измеряется как
+        // WRAP_CONTENT (докбар снаружи получает WRAP_CONTENT по высоте).
+        // Без своего onMeasure View с MATCH_PARENT-высотой в такой ситуации
+        // "просит" всю доступную высоту экрана (AT_MOST -> specSize),
+        // раздувая обёртку докбара на весь экран и визуально утягивая
+        // панель наверх. Поэтому высоту ограничиваем разумным значением,
+        // равным высоте самого докбара (контент + отступы).
+        int w = MeasureSpec.getSize(widthMeasureSpec);
+        int hMode = MeasureSpec.getMode(heightMeasureSpec);
+        int hSize = MeasureSpec.getSize(heightMeasureSpec);
+        int h = AndroidUtilities.dp(80);
+        if (hMode == MeasureSpec.EXACTLY) {
+            h = hSize;
+        } else if (hMode == MeasureSpec.AT_MOST) {
+            h = Math.min(h, hSize);
+        }
+        setMeasuredDimension(w, h);
+    }
+
+    @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN && (!resting.isEmpty() || !falling.isEmpty())) {
             shed();
