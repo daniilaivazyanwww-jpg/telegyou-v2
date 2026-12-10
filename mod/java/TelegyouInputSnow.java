@@ -37,6 +37,29 @@ public class TelegyouInputSnow extends View {
     private long lastGrow;
     private long lastFrame;
     private boolean animating;
+    private boolean seeded;
+
+    /**
+     * Сугроб сразу выглядит «уже собравшимся» и одинаково везде, а не
+     * растёт случайно с нуля несколько секунд.
+     */
+    private void seedIfNeeded(int w) {
+        if (seeded || w <= 0) {
+            return;
+        }
+        seeded = true;
+        Random seedRandom = new Random(0x5E07 + COLS);
+        float maxH = AndroidUtilities.density * MAX_H_DP;
+        float base = maxH * 0.58f;
+        float prev = base;
+        for (int i = 0; i < COLS; i++) {
+            float jitter = (seedRandom.nextFloat() - 0.5f) * maxH * 0.3f;
+            float v = prev * 0.5f + (base + jitter) * 0.5f;
+            v = Math.max(maxH * 0.24f, Math.min(maxH * 0.86f, v));
+            colH[i] = v;
+            prev = v;
+        }
+    }
 
     private static class Flake {
         float x, y, r, vx, vy;
@@ -120,8 +143,10 @@ public class TelegyouInputSnow extends View {
         if (!isOn()) {
             java.util.Arrays.fill(colH, 0f);
             falling.clear();
+            seeded = false;
             return;
         }
+        seedIfNeeded(w);
         long now = SystemClock.uptimeMillis();
         float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1000f);
         lastFrame = now;
