@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
@@ -16,20 +17,24 @@ import java.util.ArrayList;
 import java.util.Random;
 
 /**
- * Telegyou: на нижней панели (докбаре) постепенно собирается снег, а при
- * нажатии/свайпе по панели он осыпается вниз. Чисто декоративный слой:
- * никогда не перехватывает касания (onTouchEvent всегда возвращает false),
- * поэтому кнопки навигации под ним продолжают работать как обычно.
- * Если снег выключен в настройках — сугроб не растёт и не рисуется.
+ * Telegyou: на нижней панели (докбаре) постепенно собирается настоящий сугроб
+ * (растущий со временем белый нанос вдоль верхнего края панели), а при
+ * нажатии/свайпе по панели он осыпается вниз отдельными снежинками.
+ * Чисто декоративный слой: никогда не перехватывает касания (onTouchEvent
+ * всегда возвращает false), поэтому кнопки навигации под ним продолжают
+ * работать как обычно. Если снег выключен в настройках — сугроб не растёт и
+ * не рисуется.
  */
 public class TelegyouDockSnow extends View {
 
-    private static final long GROW_MS = 2600;
-    private static final int MAX_FLAKES = 16;
+    private static final int COLS = 22;
+    private static final long GROW_MS = 420;
+    private static final float MAX_H_DP = 13f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
     private final Random random = new Random();
-    private final ArrayList<Flake> resting = new ArrayList<>();
+    private final float[] colH = new float[COLS];
     private final ArrayList<Flake> falling = new ArrayList<>();
     private long lastGrow;
     private long lastFrame;
@@ -83,23 +88,40 @@ public class TelegyouDockSnow extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && (!resting.isEmpty() || !falling.isEmpty())) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && (hasPile() || !falling.isEmpty())) {
             shed();
         }
         return false;
     }
 
+    private boolean hasPile() {
+        for (float v : colH) {
+            if (v > 0.5f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void shed() {
-        if (resting.isEmpty()) {
+        int w = getWidth();
+        if (w <= 0) {
             return;
         }
-        for (int i = 0; i < resting.size(); i++) {
-            Flake f = resting.get(i);
+        float stepX = w / (float) (COLS - 1);
+        for (int i = 0; i < COLS; i++) {
+            if (colH[i] < 1f) {
+                continue;
+            }
+            Flake f = new Flake();
+            f.x = i * stepX;
+            f.y = colH[i];
+            f.r = AndroidUtilities.density * (1.3f + random.nextFloat() * 1.6f);
             f.vy = AndroidUtilities.density * (70f + random.nextFloat() * 90f);
             f.vx = (random.nextFloat() - 0.5f) * AndroidUtilities.density * 70f;
             falling.add(f);
+            colH[i] = 0f;
         }
-        resting.clear();
         animating = true;
         lastFrame = 0;
         invalidate();
@@ -113,7 +135,7 @@ public class TelegyouDockSnow extends View {
             return;
         }
         if (!isOn()) {
-            resting.clear();
+            java.util.Arrays.fill(colH, 0f);
             falling.clear();
             return;
         }
@@ -121,13 +143,18 @@ public class TelegyouDockSnow extends View {
         float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1000f);
         lastFrame = now;
 
-        if (!animating && resting.size() < MAX_FLAKES && now - lastGrow > GROW_MS) {
+        float maxH = AndroidUtilities.density * MAX_H_DP;
+        if (now - lastGrow > GROW_MS) {
             lastGrow = now;
-            Flake f = new Flake();
-            f.x = random.nextFloat() * w;
-            f.y = AndroidUtilities.density * (2 + random.nextFloat() * 7);
-            f.r = AndroidUtilities.density * (1.1f + random.nextFloat() * 1.5f);
-            resting.add(f);
+            int i = random.nextInt(COLS);
+            float bump = AndroidUtilities.density * (0.6f + random.nextFloat() * 1.1f);
+            colH[i] = Math.min(maxH, colH[i] + bump);
+            if (i > 0) {
+                colH[i - 1] = Math.min(maxH, colH[i - 1] + bump * 0.45f);
+            }
+            if (i < COLS - 1) {
+                colH[i + 1] = Math.min(maxH, colH[i + 1] + bump * 0.45f);
+            }
         }
 
         boolean dark = true;
@@ -135,13 +162,28 @@ public class TelegyouDockSnow extends View {
             dark = Theme.isCurrentThemeDark();
         } catch (Throwable ignored) {
         }
-        paint.setColor(dark ? 0xFFFFFFFF : 0xFF8FB8F0);
+        int snowColor = dark ? 0xFFFFFFFF : 0xFF8FB8F0;
+        paint.setColor(snowColor);
+        paint.setAlpha(225);
 
-        for (int i = 0; i < resting.size(); i++) {
-            Flake f = resting.get(i);
-            paint.setAlpha(215);
-            canvas.drawCircle(f.x, f.y, f.r, paint);
+        float stepX = w / (float) (COLS - 1);
+        path.reset();
+        path.moveTo(0, 0);
+        path.lineTo(0, colH[0]);
+        float prevX = 0, prevY = colH[0];
+        for (int i = 1; i < COLS; i++) {
+            float x = i * stepX;
+            float y = colH[i];
+            float midX = (prevX + x) / 2f;
+            float midY = (prevY + y) / 2f;
+            path.quadTo(prevX, prevY, midX, midY);
+            prevX = x;
+            prevY = y;
         }
+        path.lineTo(w, prevY);
+        path.lineTo(w, 0);
+        path.close();
+        canvas.drawPath(path, paint);
 
         boolean stillFalling = false;
         for (int i = falling.size() - 1; i >= 0; i--) {

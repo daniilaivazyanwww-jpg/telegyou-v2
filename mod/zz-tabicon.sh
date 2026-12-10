@@ -17,12 +17,16 @@ import re
 p = "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
 s = open(p, encoding="utf-8").read()
 pat = re.compile(r'(SettingCell\.Factory\.of\(7777,[^;]*?)R\.drawable\.settings_language')
-if "R.drawable.settings_telegyou" in s:
-    print("Иконка вкладки: уже заменена")
-elif pat.search(s):
-    s = pat.sub(r'\1R.drawable.settings_telegyou', s, count=1)
+if "R.drawable.settings_telegyou_icon" in s:
+    print("Иконка вкладки: уже заменена (цветная)")
+elif "R.drawable.settings_telegyou," in s:
+    s = s.replace("R.drawable.settings_telegyou,", "R.drawable.settings_telegyou_icon,")
     open(p, "w", encoding="utf-8").write(s)
-    print("Иконка вкладки Telegyou: заменена на самолётик")
+    print("Иконка вкладки Telegyou: заменена на цветную аватарку")
+elif pat.search(s):
+    s = pat.sub(r'\1R.drawable.settings_telegyou_icon', s, count=1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("Иконка вкладки Telegyou: заменена на цветную аватарку")
 else:
     print("WARNING: иконка вкладки: строка не найдена")
 PY

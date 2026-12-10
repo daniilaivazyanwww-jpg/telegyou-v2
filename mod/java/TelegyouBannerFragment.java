@@ -80,26 +80,6 @@ public class TelegyouBannerFragment extends TelegyouPage {
                 });
             }
         }), 16);
-        TelegyouKit.add(list, TelegyouKit.button(c, busy ? "Подожди…" : video ? "Выбрать другое видео" : "Выбрать видео", false, new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                TelegyouKit.confirm(TelegyouBannerFragment.this, "Видео-баннер",
-                        "Видео загрузится на сервер Telegyou и будет видно всем, кто пользуется этим модом (до " + (TelegyouBannerVideo.MAX_DURATION_MS / 1000) + " секунд). Бот сервера получит твоё имя, юзернейм и ID.",
-                        "Выбрать видео", new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                            i.setType("video/*");
-                            i.addCategory(Intent.CATEGORY_OPENABLE);
-                            startActivityForResult(i, PICK_VIDEO);
-                        } catch (Throwable t) {
-                            FileLog.e(t);
-                        }
-                    }
-                });
-            }
-        }), 10);
         if (b != null) {
             TelegyouKit.add(list, TelegyouKit.button(c, "Убрать баннер", true, new TelegyouUi.OnClick() {
                 @Override
